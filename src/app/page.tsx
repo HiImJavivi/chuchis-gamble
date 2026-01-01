@@ -28,8 +28,28 @@ export default function Home() {
       return;
     }
 
-    const randomIndex = Math.floor(Math.random() * availableGifts.length);
-    const selectedGift = availableGifts[randomIndex];
+    // Weighted Probability Logic
+    const RARITY_WEIGHTS: Record<string, number> = {
+      common: 50,
+      rare: 30,
+      epic: 15,
+      legendary: 5,
+    };
+
+    // Calculate total weight for *available* items
+    const totalWeight = availableGifts.reduce((sum, gift) => sum + (RARITY_WEIGHTS[gift.rarity] || 10), 0);
+
+    let randomValue = Math.random() * totalWeight;
+    let selectedGift = availableGifts[availableGifts.length - 1]; // Default fallback
+
+    for (const gift of availableGifts) {
+      const weight = RARITY_WEIGHTS[gift.rarity] || 10;
+      if (randomValue < weight) {
+        selectedGift = gift;
+        break;
+      }
+      randomValue -= weight;
+    }
 
     setWinner(selectedGift);
     setIsSpinning(true);
@@ -53,9 +73,19 @@ export default function Home() {
     <div className="min-h-screen flex flex-col items-center py-12 px-4 bg-slate-900 relative overflow-hidden font-sans">
 
       {/* Dynamic Background */}
+      {/* Dynamic Background */}
       <div className="absolute inset-0 z-0 select-none pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-yellow-900/20 via-slate-950 to-black"></div>
-        {/* Animated light beams or glows could go here */}
+        {/* Background Image */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50"
+          style={{ backgroundImage: "url('/images/background/background.png')" }}
+        ></div>
+
+        {/* Overlay to ensure text readability */}
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"></div>
+
+        {/* Ambient colored spots */}
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]"></div>
         <div className="absolute -top-20 -left-20 w-96 h-96 bg-purple-600/30 rounded-full blur-[100px] animate-pulse"></div>
         <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-yellow-600/20 rounded-full blur-[100px] animate-pulse delay-700"></div>
       </div>
